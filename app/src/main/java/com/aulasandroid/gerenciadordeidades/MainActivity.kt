@@ -1,11 +1,15 @@
 package com.aulasandroid.gerenciadordeidades
 
-import android.R.attr.text
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -18,22 +22,33 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import java.lang.reflect.Modifier
+import com.aulasandroid.gerenciadordeidades.ui.theme.GerenciadorDeIdadesTheme
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            GerenciadorDeIdadesTheme {
+                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                    GerenciadorDeIdades(modifier = Modifier.padding(innerPadding))
+                }
+            }
+        }
+    }
+}
 
 @Composable
-fun gerenciadorDeIdades(modifier: Modifier = Modifier) {
-
+fun GerenciadorDeIdades(modifier: Modifier = Modifier) {
     var idade by remember { mutableStateOf(0) }
-    var resultado by remember { mutableStateOf("") }
+    var resultado by remember { mutableStateOf(calcularResultado(idade)) }
 
-    Column(
+    Column (
         modifier = modifier
             .fillMaxSize()
             .padding(16.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-
         Text(
             text = "Diga qual a sua idade",
             color = Color.Blue,
@@ -54,47 +69,52 @@ fun gerenciadorDeIdades(modifier: Modifier = Modifier) {
             modifier = Modifier.padding(16.dp)
         )
 
-        Button (
-            onClick = {
-                if (idade < 180) {
-                    idade++
-                }
-            },
-            modifier = Modifier.padding(8.dp)
+        Row(
+            horizontalArrangement = Arrangement.Center,
+            modifier = Modifier.padding(vertical = 8.dp)
         ) {
-            Text("Aumentar")
-        }
+            Button(
+                onClick = {
+                    if (idade <= 180) {
+                        idade++
+                        resultado = calcularResultado(idade)
+                    }
+                },
+                modifier = Modifier.padding(horizontal = 8.dp)
+            ) {
+                Text("+")
+            }
 
-        Button(
-            onClick = {
-                if (idade > 0) {
-                    idade--
-                }
-            },
-            modifier = Modifier.padding(8.dp)
-        ) {
-            Text("Diminuir")
-        }
-
-        Button(
-            onClick = {
-                resultado = when {
-                    idade < 0 -> "Idade inválida"
-                    idade > 180 -> "Idade inválida"
-                    idade < 18 -> "Você é menor de idade"
-                    else -> "Você é maior de idade"
-                }
-            },
-            modifier = Modifier.padding(8.dp)
-        ) {
-            Text("Verificar")
+            Button(
+                onClick = {
+                    if (idade >= 0) {
+                        idade--
+                        resultado = calcularResultado(idade)
+                    }
+                },
+                modifier = Modifier.padding(horizontal = 8.dp)
+            ) {
+                Text("-")
+            }
         }
 
         Text(
             text = resultado,
             fontSize = 20.sp,
-            color = Color.Red,
+            color = when {
+                resultado.contains("inválida") -> Color.Red
+                resultado == "Maior de idade" -> Color.Green
+                else -> Color.Blue
+            },
             modifier = Modifier.padding(top = 16.dp)
         )
+    }
+}
+
+fun calcularResultado(idade: Int): String {
+    return when {
+        idade <= 0 || idade >= 180 -> "Idade inválida"
+        idade < 18 -> "Menor de idade"
+        else -> "Maior de idade"
     }
 }
